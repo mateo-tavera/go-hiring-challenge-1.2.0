@@ -15,6 +15,10 @@ type CatalogService interface {
 	GetAllProducts(ctx context.Context, queryParams domain.CatalogParams) ([]domain.Product, int64, error)
 }
 
+type ResponseBuilder interface {
+	Error(w http.ResponseWriter, status int, message string)
+}
+
 type Response struct {
 	Products []Product `json:"products"`
 	Total    int64     `json:"total"`
@@ -27,29 +31,31 @@ type Product struct {
 }
 
 type catalogHandler struct {
-	svc CatalogService
+	svc             CatalogService
+	responseBuilder ResponseBuilder
 }
 
-func NewCatalog(svc CatalogService) *catalogHandler {
+func NewCatalog(svc CatalogService, responseBuilder ResponseBuilder) *catalogHandler {
 	return &catalogHandler{
-		svc: svc,
+		svc:             svc,
+		responseBuilder: responseBuilder,
 	}
 }
 
 func (h *catalogHandler) GetProducts(w http.ResponseWriter, r *http.Request) {
 	queryParams, err := parser.Catalog(r.URL.Query())
 	if err != nil {
-		http.Error(w, fmt.Sprintf("invalid query params: %s", err.Error()), http.StatusBadRequest)
+		h.responseBuilder.Error(w, http.StatusBadRequest, fmt.Sprintf("invalid query params: %s", err.Error()))
 		return
 	}
 
 	res, total, err := h.svc.GetAllProducts(r.Context(), *queryParams)
 	if err != nil {
 		if errors.Is(err, domain.ErrInvalidMaxPrice) {
-			http.Error(w, fmt.Sprintf("invalid query params: %s", err.Error()), http.StatusBadRequest)
+			h.responseBuilder.Error(w, http.StatusBadRequest, fmt.Sprintf("invalid query params: %s", err.Error()))
 			return
 		}
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		h.responseBuilder.Error(w, http.StatusInternalServerError, err.Error())
 		return
 	}
 
@@ -72,7 +78,7 @@ func (h *catalogHandler) GetProducts(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err := json.NewEncoder(w).Encode(response); err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		h.responseBuilder.Error(w, http.StatusInternalServerError, err.Error())
 		return
 	}
 }
