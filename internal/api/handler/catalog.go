@@ -4,16 +4,18 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+	"net/url"
 
 	"github.com/mytheresa/go-hiring-challenge/internal/domain"
 )
 
 type CatalogService interface {
-	GetAllProducts(ctx context.Context) ([]domain.Product, error)
+	GetAllProducts(ctx context.Context, queryParams url.Values) ([]domain.Product, int64, error)
 }
 
 type Response struct {
 	Products []Product `json:"products"`
+	Total    int64     `json:"total"`
 }
 
 type Product struct {
@@ -33,7 +35,7 @@ func NewCatalog(svc CatalogService) *catalogHandler {
 }
 
 func (h *catalogHandler) GetProducts(w http.ResponseWriter, r *http.Request) {
-	res, err := h.svc.GetAllProducts(r.Context())
+	res, total, err := h.svc.GetAllProducts(r.Context(), r.URL.Query())
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
@@ -54,6 +56,7 @@ func (h *catalogHandler) GetProducts(w http.ResponseWriter, r *http.Request) {
 
 	response := Response{
 		Products: products,
+		Total:    total,
 	}
 
 	if err := json.NewEncoder(w).Encode(response); err != nil {

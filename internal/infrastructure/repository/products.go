@@ -17,10 +17,22 @@ func NewProducts(db *gorm.DB) *productsRepository {
 	}
 }
 
-func (r *productsRepository) GetAllProducts(ctx context.Context) ([]domain.Product, error) {
+func (r *productsRepository) GetAllProducts(ctx context.Context, limit, offset int) ([]domain.Product, int64, error) {
 	var products []domain.Product
-	if err := r.db.WithContext(ctx).Preload("Variants").Preload("Category").Find(&products).Error; err != nil {
-		return nil, err
+	var total int64
+
+	if err := r.db.WithContext(ctx).Model(&domain.Product{}).Count(&total).Error; err != nil {
+		return nil, 0, err
 	}
-	return products, nil
+
+	if err := r.db.WithContext(ctx).
+		Preload("Variants").
+		Preload("Category").
+		Limit(limit).
+		Offset(offset).
+		Order("id ASC").
+		Find(&products).Error; err != nil {
+		return nil, 0, err
+	}
+	return products, total, nil
 }
