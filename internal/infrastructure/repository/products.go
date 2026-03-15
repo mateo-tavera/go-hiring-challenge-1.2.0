@@ -1,6 +1,8 @@
 package repository
 
 import (
+	"context"
+
 	"github.com/mytheresa/go-hiring-challenge/internal/domain"
 	"gorm.io/gorm"
 )
@@ -15,9 +17,9 @@ func NewProducts(db *gorm.DB) *productsRepository {
 	}
 }
 
-func (r *productsRepository) GetAllProducts() ([]domain.Product, error) {
+func (r *productsRepository) GetAllProducts(ctx context.Context) ([]domain.Product, error) {
 	var products []domain.Product
-	if err := r.db.Preload("Variants").Find(&products).Error; err != nil {
+	if err := r.db.WithContext(ctx).Preload("Variants").Find(&products).Error; err != nil {
 		return nil, err
 	}
 	return products, nil

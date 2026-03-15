@@ -1,9 +1,13 @@
 package application
 
-import "github.com/mytheresa/go-hiring-challenge/internal/domain"
+import (
+	"context"
+
+	"github.com/mytheresa/go-hiring-challenge/internal/domain"
+)
 
 type CatalogRepository interface {
-	GetAllProducts() ([]domain.Product, error)
+	GetAllProducts(ctx context.Context) ([]domain.Product, error)
 }
 
 type catalogService struct {
@@ -14,6 +18,6 @@ func NewCatalog(repo CatalogRepository) *catalogService {
 	return &catalogService{repo: repo}
 }
 
-func (cs *catalogService) GetAllProducts() ([]domain.Product, error) {
-	return cs.repo.GetAllProducts()
+func (cs *catalogService) GetAllProducts(ctx context.Context) ([]domain.Product, error) {
+	return cs.repo.GetAllProducts(ctx)
 }

@@ -1,6 +1,7 @@
 package catalog
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
 
@@ -8,7 +9,7 @@ import (
 )
 
 type CatalogService interface {
-	GetAllProducts() ([]domain.Product, error)
+	GetAllProducts(ctx context.Context) ([]domain.Product, error)
 }
 
 type Response struct {
@@ -31,7 +32,7 @@ func NewCatalog(svc CatalogService) *catalogHandler {
 }
 
 func (h *catalogHandler) GetProducts(w http.ResponseWriter, r *http.Request) {
-	res, err := h.svc.GetAllProducts()
+	res, err := h.svc.GetAllProducts(r.Context())
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
