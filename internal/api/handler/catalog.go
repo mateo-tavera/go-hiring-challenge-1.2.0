@@ -4,8 +4,12 @@ import (
 	"encoding/json"
 	"net/http"
 
-	"github.com/mytheresa/go-hiring-challenge/models"
+	"github.com/mytheresa/go-hiring-challenge/internal/domain"
 )
+
+type CatalogService interface {
+	GetAllProducts() ([]domain.Product, error)
+}
 
 type Response struct {
 	Products []Product `json:"products"`
@@ -16,18 +20,18 @@ type Product struct {
 	Price float64 `json:"price"`
 }
 
-type CatalogHandler struct {
-	repo *models.ProductsRepository
+type catalogHandler struct {
+	svc CatalogService
 }
 
-func NewCatalogHandler(r *models.ProductsRepository) *CatalogHandler {
-	return &CatalogHandler{
-		repo: r,
+func NewCatalog(svc CatalogService) *catalogHandler {
+	return &catalogHandler{
+		svc: svc,
 	}
 }
 
-func (h *CatalogHandler) HandleGet(w http.ResponseWriter, r *http.Request) {
-	res, err := h.repo.GetAllProducts()
+func (h *catalogHandler) GetProducts(w http.ResponseWriter, r *http.Request) {
+	res, err := h.svc.GetAllProducts()
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
