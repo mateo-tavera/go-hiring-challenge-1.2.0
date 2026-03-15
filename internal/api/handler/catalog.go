@@ -3,14 +3,16 @@ package catalog
 import (
 	"context"
 	"encoding/json"
+	"errors"
+	"fmt"
 	"net/http"
-	"net/url"
 
+	"github.com/mytheresa/go-hiring-challenge/internal/api/parser"
 	"github.com/mytheresa/go-hiring-challenge/internal/domain"
 )
 
 type CatalogService interface {
-	GetAllProducts(ctx context.Context, queryParams url.Values) ([]domain.Product, int64, error)
+	GetAllProducts(ctx context.Context, queryParams domain.CatalogParams) ([]domain.Product, int64, error)
 }
 
 type Response struct {
@@ -35,8 +37,18 @@ func NewCatalog(svc CatalogService) *catalogHandler {
 }
 
 func (h *catalogHandler) GetProducts(w http.ResponseWriter, r *http.Request) {
-	res, total, err := h.svc.GetAllProducts(r.Context(), r.URL.Query())
+	queryParams, err := parser.Catalog(r.URL.Query())
 	if err != nil {
+		http.Error(w, fmt.Sprintf("invalid query params: %s", err.Error()), http.StatusBadRequest)
+		return
+	}
+
+	res, total, err := h.svc.GetAllProducts(r.Context(), *queryParams)
+	if err != nil {
+		if errors.Is(err, domain.ErrInvalidMaxPrice) {
+			http.Error(w, fmt.Sprintf("invalid query params: %s", err.Error()), http.StatusBadRequest)
+			return
+		}
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
@@ -47,7 +59,7 @@ func (h *catalogHandler) GetProducts(w http.ResponseWriter, r *http.Request) {
 		products[i] = Product{
 			Code:     p.Code,
 			Price:    p.Price.InexactFloat64(),
-			Category: p.Category.Name,
+			Category: p.Category.Code,
 		}
 	}
 

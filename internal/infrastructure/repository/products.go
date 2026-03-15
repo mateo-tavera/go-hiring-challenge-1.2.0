@@ -17,20 +17,31 @@ func NewProducts(db *gorm.DB) *productsRepository {
 	}
 }
 
-func (r *productsRepository) GetAllProducts(ctx context.Context, limit, offset int) ([]domain.Product, int64, error) {
+func (r *productsRepository) GetAllProducts(ctx context.Context, params domain.CatalogParams) ([]domain.Product, int64, error) {
 	var products []domain.Product
 	var total int64
 
-	if err := r.db.WithContext(ctx).Model(&domain.Product{}).Count(&total).Error; err != nil {
+	query := r.db.WithContext(ctx).Model(&domain.Product{})
+
+	if params.Category != nil {
+		query = query.Joins("JOIN categories ON categories.id = products.category_id").
+			Where("categories.code = ?", *params.Category)
+	}
+
+	if params.MaxPrice != nil {
+		query = query.Where("products.price < ?", *params.MaxPrice)
+	}
+
+	if err := query.Count(&total).Error; err != nil {
 		return nil, 0, err
 	}
 
-	if err := r.db.WithContext(ctx).
+	if err := query.
 		Preload("Variants").
 		Preload("Category").
-		Limit(limit).
-		Offset(offset).
-		Order("id ASC").
+		Limit(params.Limit).
+		Offset(params.Offset).
+		Order("products.id ASC").
 		Find(&products).Error; err != nil {
 		return nil, 0, err
 	}
