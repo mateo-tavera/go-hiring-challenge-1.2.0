@@ -13,6 +13,7 @@ const (
 
 type CatalogRepository interface {
 	GetAllProducts(ctx context.Context, params domain.CatalogParams) ([]domain.Product, int64, error)
+	GetProductByCode(ctx context.Context, code string) (*domain.Product, error)
 }
 
 type catalogService struct {
@@ -37,4 +38,18 @@ func (cs *catalogService) GetAllProducts(ctx context.Context, queryParams domain
 	}
 
 	return cs.repo.GetAllProducts(ctx, queryParams)
+}
+
+func (s *catalogService) GetProductByCode(ctx context.Context, code string) (*domain.Product, error) {
+	product, err := s.repo.GetProductByCode(ctx, code)
+	if err != nil {
+		return nil, err
+	}
+
+	for i := range product.Variants {
+		if product.Variants[i].Price.IsZero() {
+			product.Variants[i].Price = product.Price
+		}
+	}
+	return product, nil
 }

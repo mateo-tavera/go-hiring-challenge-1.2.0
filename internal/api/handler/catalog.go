@@ -13,6 +13,7 @@ import (
 
 type CatalogService interface {
 	GetAllProducts(ctx context.Context, queryParams domain.CatalogParams) ([]domain.Product, int64, error)
+	GetProductByCode(ctx context.Context, code string) (*domain.Product, error)
 }
 
 type ResponseBuilder interface {
@@ -78,6 +79,29 @@ func (h *catalogHandler) GetProducts(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err := json.NewEncoder(w).Encode(response); err != nil {
+		h.responseBuilder.Error(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+}
+
+func (h *catalogHandler) GetProductDetails(w http.ResponseWriter, r *http.Request) {
+	code := r.PathValue("code")
+	if code == "" {
+		h.responseBuilder.Error(w, http.StatusBadRequest, "product code is required")
+		return
+	}
+
+	product, err := h.svc.GetProductByCode(r.Context(), code)
+	if err != nil {
+		if errors.Is(err, domain.ErrProductNotFound) {
+			h.responseBuilder.Error(w, http.StatusNotFound, err.Error())
+			return
+		}
+		h.responseBuilder.Error(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+
+	if err := json.NewEncoder(w).Encode(product); err != nil {
 		h.responseBuilder.Error(w, http.StatusInternalServerError, err.Error())
 		return
 	}
