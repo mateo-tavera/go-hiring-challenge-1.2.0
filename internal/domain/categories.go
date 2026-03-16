@@ -1,5 +1,12 @@
 package domain
 
+import "errors"
+
+var (
+	ErrMissingCategoryValues = errors.New("code and name are required")
+	ErrCategoryAlreadyExists = errors.New("category with the same code or name already exists")
+)
+
 // Category represents a product category. Are linked to products via a foreign key.
 // It includes a unique code and a name.
 type Category struct {

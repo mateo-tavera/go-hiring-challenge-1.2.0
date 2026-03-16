@@ -17,11 +17,11 @@ type CatalogRepository interface {
 }
 
 type catalogService struct {
-	repo CatalogRepository
+	productRepo CatalogRepository
 }
 
 func NewCatalog(repo CatalogRepository) *catalogService {
-	return &catalogService{repo: repo}
+	return &catalogService{productRepo: repo}
 }
 
 func (cs *catalogService) GetAllProducts(ctx context.Context, queryParams domain.CatalogParams) ([]domain.Product, int64, error) {
@@ -37,11 +37,11 @@ func (cs *catalogService) GetAllProducts(ctx context.Context, queryParams domain
 		return nil, 0, domain.ErrInvalidMaxPrice
 	}
 
-	return cs.repo.GetAllProducts(ctx, queryParams)
+	return cs.productRepo.GetAllProducts(ctx, queryParams)
 }
 
 func (s *catalogService) GetProductByCode(ctx context.Context, code string) (*domain.Product, error) {
-	product, err := s.repo.GetProductByCode(ctx, code)
+	product, err := s.productRepo.GetProductByCode(ctx, code)
 	if err != nil {
 		return nil, err
 	}
