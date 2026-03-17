@@ -12,7 +12,7 @@ import (
 	"github.com/mytheresa/go-hiring-challenge/internal/domain"
 )
 
-type CategoryService interface {
+type categoryService interface {
 	GetCategories(ctx context.Context) ([]domain.Category, error)
 	CreateCategory(ctx context.Context, category domain.Category) (*domain.Category, error)
 }
@@ -27,15 +27,18 @@ type createCategoryRequest struct {
 }
 
 type categoryHandler struct {
-	svc CategoryService
+	svc categoryService
 }
 
-func NewCategory(svc CategoryService) *categoryHandler {
+// NewCategory creates a new instance of categoryHandler with the provided CategoryService.
+func NewCategory(svc categoryService) *categoryHandler {
 	return &categoryHandler{
 		svc: svc,
 	}
 }
 
+// GetCategories handles the HTTP request to retrieve categories.
+// It calls the service to get categories and returns the response in JSON format.
 func (h *categoryHandler) GetCategories(w http.ResponseWriter, r *http.Request) {
 	res, err := h.svc.GetCategories(r.Context())
 	if err != nil {
@@ -60,6 +63,8 @@ func (h *categoryHandler) GetCategories(w http.ResponseWriter, r *http.Request) 
 	responseBuilder.OKResponse(w, response)
 }
 
+// CreateCategory handles the HTTP request to create a new category.
+// It validates the request body, calls the service to create the category, and returns the response in JSON format.
 func (h *categoryHandler) CreateCategory(w http.ResponseWriter, r *http.Request) {
 	var reqBody createCategoryRequest
 	if err := json.NewDecoder(r.Body).Decode(&reqBody); err != nil {

@@ -1,4 +1,4 @@
-package database
+package db
 
 import (
 	"fmt"
@@ -9,7 +9,9 @@ import (
 	"gorm.io/gorm"
 )
 
-func New(user, password, dbname, port string) (db *gorm.DB, close func() error) {
+// NewPostgresConn establishes a new connection to a PostgreSQL database using GORM.
+// It takes the database credentials and connection details as parameters and returns a gorm.DB instance and a close function.
+func NewPostgresConn(user, password, dbname, port string) (db *gorm.DB, close func() error) {
 	dsn := fmt.Sprintf("postgres://%s:%s@localhost:%s/%s?sslmode=disable", user, password, port, dbname)
 
 	db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{})

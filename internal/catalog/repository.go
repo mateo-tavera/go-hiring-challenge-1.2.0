@@ -1,4 +1,4 @@
-package repository
+package catalog
 
 import (
 	"context"
@@ -12,12 +12,14 @@ type productsRepository struct {
 	db *gorm.DB
 }
 
-func NewProducts(db *gorm.DB) *productsRepository {
+// NewRepository creates a new instance of productsRepository with the provided gorm.DB connection.
+func NewRepository(db *gorm.DB) *productsRepository {
 	return &productsRepository{
 		db: db,
 	}
 }
 
+// GetAllProducts retrieves products from the database based on the provided CatalogParams.
 func (r *productsRepository) GetAllProducts(ctx context.Context, params domain.CatalogParams) ([]domain.Product, int64, error) {
 	var products []domain.Product
 	var total int64
@@ -49,6 +51,8 @@ func (r *productsRepository) GetAllProducts(ctx context.Context, params domain.C
 	return products, total, nil
 }
 
+// GetProductByCode retrieves a product by its code from the database.
+// It also ensures that any variants with a zero price are assigned the product's base price.
 func (r *productsRepository) GetProductByCode(ctx context.Context, code string) (*domain.Product, error) {
 	var product domain.Product
 

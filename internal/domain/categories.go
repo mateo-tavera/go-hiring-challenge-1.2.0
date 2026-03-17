@@ -3,7 +3,9 @@ package domain
 import "errors"
 
 var (
+	// ErrMissingCategoryValues is returned when the category code or name is missing during category creation.
 	ErrMissingCategoryValues = errors.New("code and name are required")
+	// ErrCategoryAlreadyExists is returned when a category with the same code or name already exists.
 	ErrCategoryAlreadyExists = errors.New("category with the same code or name already exists")
 )
 

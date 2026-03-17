@@ -7,6 +7,7 @@ import (
 )
 
 var (
+	// ErrProductNotFound is returned when a product with the specified code does not exist in the database.
 	ErrProductNotFound = errors.New("product not found")
 )
 

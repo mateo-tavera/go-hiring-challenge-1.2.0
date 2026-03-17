@@ -1,4 +1,4 @@
-package parser
+package handler
 
 import (
 	"net/url"
@@ -17,9 +17,9 @@ const (
 	defaultLimit  = 10
 )
 
-// Parse takes URL query parameters and converts them into a CatalogParams struct.
+// parseCatalogParams takes URL query parameters and converts them into a CatalogParams struct.
 // It handles parsing of limit, offset, category, and max price parameters, applying default values where necessary.
-func Catalog(query url.Values) (*domain.CatalogParams, error) {
+func parseCatalogParams(query url.Values) (*domain.CatalogParams, error) {
 	limit, err := parseLimit(query)
 	if err != nil {
 		return nil, err

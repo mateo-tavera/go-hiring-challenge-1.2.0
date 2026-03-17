@@ -3,6 +3,7 @@ package domain
 import "errors"
 
 var (
+	// ErrProductNotFound is returned when a product with the specified code does not exist in the database.
 	ErrInvalidMaxPrice = errors.New("invalid max price value")
 )
 

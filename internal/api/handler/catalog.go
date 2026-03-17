@@ -6,12 +6,11 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/mytheresa/go-hiring-challenge/internal/api/parser"
 	responseBuilder "github.com/mytheresa/go-hiring-challenge/internal/api/response"
 	"github.com/mytheresa/go-hiring-challenge/internal/domain"
 )
 
-type CatalogService interface {
+type catalogService interface {
 	GetAllProducts(ctx context.Context, queryParams domain.CatalogParams) ([]domain.Product, int64, error)
 	GetProductByCode(ctx context.Context, code string) (*domain.Product, error)
 }
@@ -28,17 +27,20 @@ type product struct {
 }
 
 type catalogHandler struct {
-	svc CatalogService
+	svc catalogService
 }
 
-func NewCatalog(svc CatalogService) *catalogHandler {
+// NewCatalog creates a new instance of catalogHandler with the provided CatalogService.
+func NewCatalog(svc catalogService) *catalogHandler {
 	return &catalogHandler{
 		svc: svc,
 	}
 }
 
+// GetProducts handles the HTTP request to retrieve products based on query parameters.
+// It validates the query parameters, calls the service to get products, and returns the response in JSON format.
 func (h *catalogHandler) GetProducts(w http.ResponseWriter, r *http.Request) {
-	queryParams, err := parser.Catalog(r.URL.Query())
+	queryParams, err := parseCatalogParams(r.URL.Query())
 	if err != nil {
 		responseBuilder.ErrorResponse(w, http.StatusBadRequest, fmt.Sprintf("invalid query params: %s", err.Error()))
 		return
@@ -75,6 +77,8 @@ func (h *catalogHandler) GetProducts(w http.ResponseWriter, r *http.Request) {
 	responseBuilder.OKResponse(w, response)
 }
 
+// GetProductDetails handles the HTTP request to retrieve product details by product code.
+// It validates the product code, calls the service to get product details, and returns the response in JSON format.
 func (h *catalogHandler) GetProductDetails(w http.ResponseWriter, r *http.Request) {
 	code := r.PathValue("code")
 	if code == "" {

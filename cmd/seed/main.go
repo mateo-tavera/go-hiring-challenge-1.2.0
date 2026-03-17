@@ -8,8 +8,7 @@ import (
 	"strings"
 
 	"github.com/joho/godotenv"
-
-	database "github.com/mytheresa/go-hiring-challenge/internal/infrastructure/db/postgres"
+	"github.com/mytheresa/go-hiring-challenge/internal/db"
 )
 
 func main() {
@@ -19,7 +18,7 @@ func main() {
 	}
 
 	// Initialize database connection
-	db, close := database.New(
+	db, close := db.NewPostgresConn(
 		os.Getenv("POSTGRES_USER"),
 		os.Getenv("POSTGRES_PASSWORD"),
 		os.Getenv("POSTGRES_DB"),
