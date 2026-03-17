@@ -10,8 +10,13 @@ import (
 	"github.com/mytheresa/go-hiring-challenge/internal/domain"
 )
 
-type catalogService interface {
+// CatalogService defines the interface for the catalog service that the handler depends on.
+//
+//go:generate mockgen -source=catalog.go -destination=catalog_service_mocks_test.go -package=handler
+type CatalogService interface {
+	// GetAllProducts retrieves products based on the provided CatalogParams and returns the products along with the total count.
 	GetAllProducts(ctx context.Context, queryParams domain.CatalogParams) ([]domain.Product, int64, error)
+	// GetProductByCode retrieves a product by its code and returns the product details.
 	GetProductByCode(ctx context.Context, code string) (*domain.Product, error)
 }
 
@@ -27,11 +32,11 @@ type product struct {
 }
 
 type catalogHandler struct {
-	svc catalogService
+	svc CatalogService
 }
 
 // NewCatalog creates a new instance of catalogHandler with the provided CatalogService.
-func NewCatalog(svc catalogService) *catalogHandler {
+func NewCatalog(svc CatalogService) *catalogHandler {
 	return &catalogHandler{
 		svc: svc,
 	}

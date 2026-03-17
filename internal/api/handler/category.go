@@ -12,8 +12,13 @@ import (
 	"github.com/mytheresa/go-hiring-challenge/internal/domain"
 )
 
-type categoryService interface {
+// CategoryService defines the interface for the category service that the handler depends on.
+//
+//go:generate mockgen -source=category.go -destination=category_service_mocks_test.go -package=handler
+type CategoryService interface {
+	// GetCategories retrieves all categories and returns them.
 	GetCategories(ctx context.Context) ([]domain.Category, error)
+	// CreateCategory validates the input category and creates a new category, returning the created category or an error.
 	CreateCategory(ctx context.Context, category domain.Category) (*domain.Category, error)
 }
 
@@ -27,11 +32,11 @@ type createCategoryRequest struct {
 }
 
 type categoryHandler struct {
-	svc categoryService
+	svc CategoryService
 }
 
 // NewCategory creates a new instance of categoryHandler with the provided CategoryService.
-func NewCategory(svc categoryService) *categoryHandler {
+func NewCategory(svc CategoryService) *categoryHandler {
 	return &categoryHandler{
 		svc: svc,
 	}
@@ -76,6 +81,7 @@ func (h *categoryHandler) CreateCategory(w http.ResponseWriter, r *http.Request)
 		Code: reqBody.Code,
 		Name: reqBody.Name,
 	})
+
 	if err != nil {
 		if errors.Is(err, domain.ErrMissingCategoryValues) {
 			responseBuilder.ErrorResponse(w, http.StatusBadRequest, err.Error())
@@ -93,5 +99,8 @@ func (h *categoryHandler) CreateCategory(w http.ResponseWriter, r *http.Request)
 }
 
 func capitalize(s string) string {
+	if len(s) == 0 {
+		return s
+	}
 	return strings.ToUpper(string(s[0])) + s[1:]
 }

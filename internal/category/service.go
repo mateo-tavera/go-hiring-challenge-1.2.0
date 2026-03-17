@@ -7,17 +7,22 @@ import (
 	"github.com/mytheresa/go-hiring-challenge/internal/domain"
 )
 
-type repository interface {
+// Repository defines the interface for the category repository that the service depends on.
+//
+//go:generate mockgen -source=service.go -destination=repository_mocks_test.go -package=category
+type Repository interface {
+	// GetAll retrieves all categories from the data store and returns them along with any error encountered.
 	GetAll(ctx context.Context) ([]domain.Category, error)
+	// Create adds a new category to the data store and returns any error encountered during the operation.
 	Create(ctx context.Context, category *domain.Category) error
 }
 
 type categoryService struct {
-	categoryRepo repository
+	categoryRepo Repository
 }
 
 // NewService creates a new instance of categoryService with the provided repository.
-func NewService(repo repository) *categoryService {
+func NewService(repo Repository) *categoryService {
 	return &categoryService{
 		categoryRepo: repo,
 	}

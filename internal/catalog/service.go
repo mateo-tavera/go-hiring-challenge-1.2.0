@@ -11,17 +11,22 @@ const (
 	maxLimit = 100
 )
 
-type repository interface {
+// Repository defines the methods that any data storage provider must implement to manage products in the catalog.
+//
+//go:generate mockgen -source=service.go -destination=repository_mocks_test.go -package=catalog
+type Repository interface {
+	// GetAllProducts retrieves a list of products based on the provided CatalogParams, along with the total count of products and any error encountered.
 	GetAllProducts(ctx context.Context, params domain.CatalogParams) ([]domain.Product, int64, error)
+	// GetProductByCode retrieves a product by its unique code and returns the product details along with any error encountered.
 	GetProductByCode(ctx context.Context, code string) (*domain.Product, error)
 }
 
 type catalogService struct {
-	productRepo repository
+	productRepo Repository
 }
 
 // NewService creates a new instance of catalogService with the provided repository.
-func NewService(repo repository) *catalogService {
+func NewService(repo Repository) *catalogService {
 	return &catalogService{productRepo: repo}
 }
 
